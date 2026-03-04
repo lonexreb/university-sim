@@ -1,0 +1,98 @@
+# Tech School (MIT-like) Configuration
+type: tech_school
+name: "Institute of Technology"
+
+success_metric: research_output
+success_formula: |
+  0.4 * publications_weighted +
+  0.3 * grant_funding +
+  0.2 * patent_applications +
+  0.1 * startup_spinoffs
+
+departments:
+  - Computer Science
+  - Electrical Engineering
+  - Mechanical Engineering
+  - Physics
+  - Mathematics
+  - Biology
+  - Chemistry
+
+agents:
+  professors:
+    count: 30
+    distribution:
+      tenured: 0.4
+      tenure_track: 0.3
+      research: 0.2
+      adjunct: 0.1
+    traits:
+      - research_focused
+      - competitive
+      - technically_rigorous
+
+  students:
+    count: 200
+    distribution:
+      phd: 0.3
+      masters: 0.4
+      undergraduate: 0.3
+    traits:
+      - ambitious
+      - technically_skilled
+      - entrepreneurial
+
+  staff:
+    count: 50
+    types:
+      - lab_manager
+      - research_coordinator
+      - grants_administrator
+
+  it_staff:
+    count: 15
+    specializations:
+      - hpc_systems
+      - research_computing
+      - cybersecurity
+
+  management:
+    count: 10
+    roles:
+      - department_head
+      - dean
+      - research_director
+
+resources:
+  research_funding_pool: 50000000
+  lab_space_sqft: 200000
+  computing_clusters: 5
+  startup_incubator_slots: 20
+
+events:
+  grant_deadlines:
+    - { name: "NSF CAREER", month: 2 }
+    - { name: "NIH R01", month: 5 }
+    - { name: "DARPA Young Faculty", month: 8 }
+  conferences:
+    - { name: "NeurIPS", month: 12 }
+    - { name: "ICML", month: 7 }
+    - { name: "AAAI", month: 2 }
+
+metrics:
+  research_output:
+    weight: 0.5
+    components:
+      - publications
+      - citations
+      - h_index
+  funding:
+    weight: 0.3
+    components:
+      - grants_awarded
+      - industry_partnerships
+  innovation:
+    weight: 0.2
+    components:
+      - patents
+      - startups

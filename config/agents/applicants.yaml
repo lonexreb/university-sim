@@ -1,0 +1,34 @@
+# Applicant agent configuration templates
+templates:
+  student_applicant:
+    application_types:
+      - undergraduate
+      - masters
+      - phd
+    qualification_ranges:
+      gpa: [2.5, 4.0]
+      test_scores: [1200, 1600]
+    goals:
+      - Gain admission to preferred program
+      - Secure financial aid
+
+  faculty_applicant:
+    application_types:
+      - tenure_track
+      - research
+      - adjunct
+    qualification_ranges:
+      publications: [0, 50]
+      h_index: [0, 20]
+    goals:
+      - Secure faculty position
+      - Negotiate favorable terms
+
+  staff_applicant:
+    application_types:
+      - administrative
+      - technical
+      - support
+    goals:
+      - Obtain employment
+      - Find good work environment

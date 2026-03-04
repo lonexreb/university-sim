@@ -1,0 +1,93 @@
+# Business School Configuration
+type: business_school
+name: "School of Business"
+
+success_metric: network_quality
+success_formula: |
+  0.35 * alumni_network_strength +
+  0.25 * startup_creation +
+  0.25 * placement_salary +
+  0.15 * corporate_partnerships
+
+departments:
+  - Finance
+  - Marketing
+  - Management
+  - Entrepreneurship
+  - Operations
+
+agents:
+  professors:
+    count: 25
+    distribution:
+      tenured: 0.3
+      clinical: 0.4
+      adjunct_practitioners: 0.3
+    traits:
+      - industry_connected
+      - case_method_focused
+      - networking_oriented
+
+  students:
+    count: 300
+    distribution:
+      mba: 0.5
+      executive_mba: 0.2
+      specialized_masters: 0.3
+    traits:
+      - networking_focused
+      - career_driven
+      - collaborative
+
+  staff:
+    count: 40
+    types:
+      - career_services
+      - alumni_relations
+      - event_coordinator
+
+  it_staff:
+    count: 8
+    specializations:
+      - learning_platforms
+      - data_analytics
+
+  management:
+    count: 8
+    roles:
+      - department_head
+      - dean
+      - alumni_director
+
+resources:
+  endowment: 30000000
+  career_center_budget: 5000000
+  event_spaces: 10
+  corporate_partnerships: 50
+
+events:
+  grant_deadlines:
+    - { name: "Case Competition Funding", month: 3 }
+  conferences:
+    - { name: "Annual Business Forum", month: 4 }
+    - { name: "Entrepreneurship Summit", month: 9 }
+    - { name: "Corporate Recruiting", month: 10 }
+
+metrics:
+  network:
+    weight: 0.4
+    components:
+      - alumni_connections
+      - industry_partnerships
+      - collaboration_density
+  placement:
+    weight: 0.35
+    components:
+      - average_salary
+      - placement_rate
+      - employer_satisfaction
+  entrepreneurship:
+    weight: 0.25
+    components:
+      - startups_founded
+      - funding_raised

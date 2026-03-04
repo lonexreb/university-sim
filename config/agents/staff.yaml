@@ -1,0 +1,28 @@
+# Staff agent configuration templates
+templates:
+  lab_manager:
+    traits:
+      - organized
+      - safety_conscious
+      - technical
+    goals:
+      - Maintain lab safety and equipment
+      - Support research activities
+
+  research_coordinator:
+    traits:
+      - detail_oriented
+      - communicative
+      - organized
+    goals:
+      - Coordinate research projects
+      - Manage timelines and deliverables
+
+  grants_administrator:
+    traits:
+      - meticulous
+      - deadline_driven
+      - knowledgeable
+    goals:
+      - Process grant applications efficiently
+      - Ensure compliance with funding requirements

@@ -1,0 +1,107 @@
+# Commonwealth School (State University) Configuration
+type: commonwealth_school
+name: "State University"
+
+success_metric: accessibility
+success_formula: |
+  0.35 * taxpayer_family_enrollment +
+  0.25 * diversity_index +
+  0.20 * graduation_rate +
+  0.20 * affordability_score
+
+departments:
+  - Education
+  - Nursing
+  - Business
+  - Engineering
+  - Liberal Arts
+  - Agriculture
+  - Social Work
+
+agents:
+  professors:
+    count: 40
+    distribution:
+      tenured: 0.35
+      tenure_track: 0.25
+      adjunct: 0.3
+      lecturer: 0.1
+    traits:
+      - teaching_focused
+      - community_oriented
+      - accessible
+
+  students:
+    count: 500
+    distribution:
+      undergraduate: 0.7
+      masters: 0.2
+      phd: 0.1
+    traits:
+      - diverse
+      - practical
+      - community_minded
+    demographics:
+      in_state: 0.7
+      out_of_state: 0.2
+      international: 0.1
+      first_generation: 0.4
+      pell_eligible: 0.35
+
+  staff:
+    count: 80
+    types:
+      - financial_aid_officer
+      - student_services
+      - academic_advisor
+      - diversity_coordinator
+
+  it_staff:
+    count: 10
+    specializations:
+      - learning_management
+      - student_systems
+      - network_infrastructure
+
+  management:
+    count: 10
+    roles:
+      - department_head
+      - dean
+      - enrollment_director
+      - diversity_officer
+
+resources:
+  state_funding: 200000000
+  financial_aid_pool: 50000000
+  campus_housing: 5000
+  community_centers: 8
+
+events:
+  grant_deadlines:
+    - { name: "State Education Grant", month: 3 }
+    - { name: "Federal Aid Applications", month: 6 }
+  conferences:
+    - { name: "Community Engagement Fair", month: 9 }
+    - { name: "Transfer Student Day", month: 4 }
+    - { name: "First-Gen Student Summit", month: 11 }
+
+metrics:
+  accessibility:
+    weight: 0.4
+    components:
+      - in_state_enrollment
+      - pell_grant_recipients
+      - affordability_index
+  outcomes:
+    weight: 0.35
+    components:
+      - graduation_rate
+      - employment_rate
+      - earnings_uplift
+  diversity:
+    weight: 0.25
+    components:
+      - demographic_diversity
+      - first_generation_rate
+      - socioeconomic_diversity

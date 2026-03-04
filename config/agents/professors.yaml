@@ -1,0 +1,45 @@
+# Professor agent configuration templates
+templates:
+  tenured:
+    seniority_range: [10, 30]
+    traits:
+      - established
+      - mentor
+      - committee_member
+    goals:
+      - Maintain research program
+      - Mentor junior faculty and students
+      - Serve the department and university
+
+  tenure_track:
+    seniority_range: [2, 8]
+    traits:
+      - ambitious
+      - productive
+      - networking
+    goals:
+      - Publish in top venues
+      - Secure tenure
+      - Build research group
+
+  research:
+    seniority_range: [1, 15]
+    traits:
+      - focused
+      - specialized
+      - collaborative
+    goals:
+      - Produce research output
+      - Secure external funding
+      - Collaborate across departments
+
+  adjunct:
+    seniority_range: [1, 10]
+    traits:
+      - teaching_focused
+      - flexible
+      - industry_experienced
+    goals:
+      - Deliver quality instruction
+      - Maintain industry connections
+      - Support department teaching needs

@@ -1,0 +1,105 @@
+# Legacy School (Ivy League-like) Configuration
+type: legacy_school
+name: "Traditional University"
+
+success_metric: prestige_maintenance
+success_formula: |
+  0.3 * rankings_position +
+  0.25 * faculty_awards +
+  0.25 * selectivity +
+  0.2 * endowment_growth
+
+departments:
+  - Humanities
+  - Social Sciences
+  - Natural Sciences
+  - Law
+  - Medicine
+  - Engineering
+
+agents:
+  professors:
+    count: 35
+    distribution:
+      tenured: 0.5
+      tenure_track: 0.25
+      endowed_chair: 0.15
+      visiting: 0.1
+    traits:
+      - prestige_conscious
+      - tradition_oriented
+      - research_excellence
+
+  students:
+    count: 250
+    distribution:
+      undergraduate: 0.5
+      masters: 0.2
+      phd: 0.2
+      professional: 0.1
+    traits:
+      - high_achieving
+      - legacy_aware
+      - well_rounded
+    demographics:
+      legacy: 0.15
+      international: 0.2
+      first_generation: 0.1
+
+  staff:
+    count: 60
+    types:
+      - admissions_officer
+      - development_officer
+      - registrar
+      - alumni_coordinator
+
+  it_staff:
+    count: 12
+    specializations:
+      - digital_humanities
+      - research_computing
+      - cybersecurity
+
+  management:
+    count: 12
+    roles:
+      - department_head
+      - dean
+      - provost
+      - development_director
+
+resources:
+  endowment: 500000000
+  research_funding_pool: 40000000
+  library_collections: 10000000
+  historic_buildings: 50
+
+events:
+  grant_deadlines:
+    - { name: "Internal Research Fund", month: 1 }
+    - { name: "NSF", month: 5 }
+    - { name: "NEH Fellowship", month: 4 }
+  conferences:
+    - { name: "Alumni Reunion", month: 6 }
+    - { name: "Presidential Lecture Series", month: 10 }
+
+metrics:
+  prestige:
+    weight: 0.4
+    components:
+      - world_rankings
+      - faculty_awards
+      - nobel_prizes
+  selectivity:
+    weight: 0.3
+    components:
+      - acceptance_rate
+      - yield_rate
+      - average_sat
+  endowment:
+    weight: 0.3
+    components:
+      - endowment_value
+      - annual_giving
+      - alumni_participation

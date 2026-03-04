@@ -1,0 +1,34 @@
+# Student agent configuration templates
+templates:
+  undergraduate:
+    gpa_range: [2.5, 4.0]
+    traits:
+      - learning
+      - exploring
+      - social
+    goals:
+      - Maintain good grades
+      - Explore career options
+      - Build friendships and networks
+
+  masters:
+    gpa_range: [3.0, 4.0]
+    traits:
+      - career_focused
+      - practical
+      - networking
+    goals:
+      - Complete program efficiently
+      - Gain practical skills
+      - Secure employment
+
+  phd:
+    gpa_range: [3.5, 4.0]
+    traits:
+      - research_oriented
+      - persistent
+      - specialized
+    goals:
+      - Produce original research
+      - Publish in top venues
+      - Defend dissertation

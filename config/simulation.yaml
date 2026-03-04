@@ -1,0 +1,40 @@
+# Global simulation settings
+time:
+  steps_per_day: 36
+  days_per_run: 6
+  total_steps: 216  # 6 months compressed
+
+  # Each step represents 4 real hours
+  # 36 steps = 1 sim day = ~30 real days
+  hours_per_step: 4
+
+phases:
+  - name: semester_start
+    day: 0
+  - name: mid_semester
+    days: [1, 2]
+  - name: application_period
+    day: 3
+  - name: finals
+    day: 4
+  - name: summer_research
+    day: 5
+
+memory:
+  reflection_threshold: 100
+  max_stream_size: 10000
+  retrieval_k: 15
+
+llm:
+  default_provider: claude
+  enable_fallback: true
+  temperature: 0.7
+  max_tokens_action: 256
+  max_tokens_plan: 512
+
+checkpoints:
+  enabled: true
+  interval_steps: 36  # Every simulated day
+  output_dir: results/checkpoints
+
+random_seed: 42
