@@ -10,6 +10,7 @@ from .staff import StaffAgent
 from .it_staff import ITStaffAgent
 from .management import ManagementAgent
 from .applicant import ApplicantAgent
+from .workspace import AgentWorkspace, WorkspaceManager
 
 __all__ = [
     "BaseAgent",
@@ -22,6 +23,8 @@ __all__ = [
     "ITStaffAgent",
     "ManagementAgent",
     "ApplicantAgent",
+    "AgentWorkspace",
+    "WorkspaceManager",
     "create_agents_from_config",
 ]
 

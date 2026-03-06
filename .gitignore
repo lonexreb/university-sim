@@ -1,9 +1,15 @@
 __pycache__/
 *.pyc
 .env
+.env.local
 *.egg-info/
 dist/
 build/
 results/
 .pytest_cache/
 .venv/
+web/node_modules/
+web/.next/
+web/out/
+.next/
+node_modules/

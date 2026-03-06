@@ -7,21 +7,26 @@ Multi-agent university simulation benchmark. LLM-powered agents (professors, stu
 - **Concordia-inspired Game Master pattern**: agents observe → plan → act → GM resolves
 - **Generative Agents memory**: stream + retrieval + reflection (Park et al., 2023)
 - **Time compression**: 6 months → 6 sim days, 36 steps/day, 216 total steps
+- **OpenClaw-inspired inter-agent messaging**: P2P + broadcast via MessageRouter
+- **OpenClaw Agent Teams-inspired task board**: shared tasks with dependencies
+- **Moltbook/Molt Dynamics-inspired metrics**: emergence score, role specialization, core-periphery
+- **Per-agent workspace persistence**: save/load agent state to disk (OpenClaw workspaces)
+- **Parallel benchmark runner**: semaphore-based concurrent trials
 
 ## Project Structure
 ```
 src/
-  agents/         # BaseAgent + 6 role subclasses + MemorySystem + factory
-  core/           # SimulationEngine, GameMaster, CampusEnvironment
+  agents/         # BaseAgent + 6 role subclasses + MemorySystem + factory + WorkspaceManager
+  core/           # SimulationEngine, GameMaster, CampusEnvironment, MessageRouter, TaskBoard, EventBus
   llm/            # LLMGateway (LiteLLM), TokenTracker
-  metrics/        # Research, Network, Prestige, Accessibility, Coordination + MetricsTracker
-  benchmarking/   # ExperimentRunner, StatisticalAnalysis, ReportGenerator
+  metrics/        # Research, Network, Prestige, Accessibility, Coordination, MoltDynamics + MetricsTracker
+  benchmarking/   # ExperimentRunner (parallel), StatisticalAnalysis, ReportGenerator
 config/
   universities/   # tech_school, business_school, legacy_school, commonwealth (YAML)
   agents/         # professor/student/staff/applicant templates (YAML, not yet wired in)
   simulation.yaml # global sim settings
 scripts/          # run_simulation.py, run_benchmark.py, analyze_results.py
-tests/            # pytest suite (41 tests, all passing)
+tests/            # pytest suite (78 tests, all passing)
 ```
 
 ## Commands
@@ -48,6 +53,11 @@ python scripts/analyze_results.py results/benchmark_report.json --format summary
 - Agents return JSON actions; GM resolves conflicts via LLM
 - `MetricsTracker` aggregates 5 metric subsystems keyed by university `success_metric`
 - Factory: `create_agents_from_config()` in `src/agents/__init__.py`
+- `MessageRouter` delivers P2P/broadcast messages; unread messages injected into agent observations
+- `TaskBoard` enables agents to post/claim/complete shared tasks with dependency chains
+- `MoltDynamicsMetrics` tracks emergence score, specialization, core-periphery, comm dynamics
+- `WorkspaceManager` persists agent state to disk at checkpoints for resume and analysis
+- `BenchmarkRunner` runs trials concurrently per-provider with `max_concurrent` semaphore
 
 ## University Archetypes & Success Metrics
 | Config | Type | Success Metric |
@@ -68,13 +78,39 @@ python scripts/analyze_results.py results/benchmark_report.json --format summary
 ## Tech Stack
 - Python 3.10+, LiteLLM, Anthropic/OpenAI/Google SDKs
 - NetworkX (collaboration/social graphs), NumPy (stats)
+- FastAPI + Supabase + WebSocket (API backend)
 - Pydantic, aiohttp, tenacity (retries), PyYAML
 - pytest + pytest-asyncio
+- Next.js 16 + React 19 + Tailwind 4 + D3 + Recharts (dashboard)
+
+## Web Dashboard
+- `web/` directory: Next.js App Router with 5 routes (Home, Moltbook, Agents, Dashboard, History)
+- Dashboard has 6 live panels: LiveFeed, MetricsPanel, EmergencePanel, MessageFeed, TaskBoardView, AgentRoster
+- InteractionGraph: D3 force-directed with core/periphery highlighting
+- WebSocket hook (`useSimulationSocket`) streams events from FastAPI
+- API client (`lib/api.ts`) wraps all REST endpoints
+- To run: `cd web && npm run dev` (port 3000) + `python scripts/run_api.py` (port 8000)
+
+## Progress
+- [x] Git repo initialized (initial commit: 44715fc)
+- [x] Parallelize benchmark runner (semaphore-based, configurable max_concurrent)
+- [x] Inter-agent messaging system (OpenClaw-inspired MessageRouter)
+- [x] Shared task board with dependencies (OpenClaw Agent Teams-inspired)
+- [x] Molt Dynamics metrics (Moltbook research-inspired emergence tracking)
+- [x] Per-agent workspace persistence (OpenClaw workspaces-inspired)
+- [x] 78 tests passing
+- [x] Next.js live dashboard with 6 panels (emergence, messages, task board, metrics, graph, roster)
+- [x] FastAPI backend wired with MoltDynamics + WorkspaceManager
+- [x] GitHub repo on lonexreb account
+- [ ] End-to-end smoke test with real LLM API
+- [ ] Fix commonwealth type mismatch
+- [ ] Wire in agent config templates
+- [ ] Real embeddings for memory retrieval
+- [ ] Add messaging/task_board actions to agent AVAILABLE_ACTIONS lists
 
 ## Known Issues / TODOs
 - `config/agents/*.yaml` templates exist but are NOT consumed by factory — only university config `agents` section is used
 - `src/llm/providers/` directory is empty (providers handled inline in gateway)
 - `commonwealth.yaml` internal `type: commonwealth_school` vs filename mismatch
 - Statistical analysis uses z-critical values instead of t-distribution (imprecise for small samples)
-- Benchmark runner is sequential (no parallelism across trials)
-- No git repo initialized yet
+- Agent subclasses don't yet include `send_message`, `broadcast`, `post_task`, `claim_task`, `complete_task` in their AVAILABLE_ACTIONS — the engine handles them if the LLM outputs them, but agents aren't explicitly prompted to use them yet

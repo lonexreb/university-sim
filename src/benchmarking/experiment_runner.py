@@ -51,14 +51,50 @@ class TrialResult:
 
 
 class BenchmarkRunner:
-    """Run comparative benchmarks across LLM providers."""
+    """Run comparative benchmarks across LLM providers.
 
-    def __init__(self, config: BenchmarkConfig):
+    Supports parallel execution with configurable concurrency via
+    asyncio.Semaphore, inspired by OpenClaw Agent Teams' task
+    dependency model. Trials for different university types run
+    concurrently; trials for the same provider are grouped to avoid
+    API rate-limit contention.
+    """
+
+    def __init__(self, config: BenchmarkConfig, max_concurrent: int = 4):
         self.config = config
+        self.max_concurrent = max_concurrent
         self.results: List[TrialResult] = []
+        self._lock = asyncio.Lock()
 
     async def run_benchmark(self) -> List[TrialResult]:
-        """Execute the full benchmark suite."""
+        """Execute the full benchmark suite with parallel trials."""
+        semaphore = asyncio.Semaphore(self.max_concurrent)
+
+        async def _throttled_trial(provider, uni_type, trial):
+            async with semaphore:
+                print(
+                    f"\n=== Running: {provider} / {uni_type} / "
+                    f"trial {trial + 1}/{self.config.num_trials} ==="
+                )
+                result = await self._run_single_trial(provider, uni_type, trial)
+                async with self._lock:
+                    self.results.append(result)
+                    self._save_checkpoint()
+                return result
+
+        # Group by provider to avoid rate-limit issues, parallelize within
+        for provider in self.config.providers:
+            tasks = [
+                _throttled_trial(provider, uni_type, trial)
+                for uni_type in self.config.university_types
+                for trial in range(self.config.num_trials)
+            ]
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+        return self.results
+
+    async def run_benchmark_sequential(self) -> List[TrialResult]:
+        """Execute the full benchmark suite sequentially (original behavior)."""
         for provider in self.config.providers:
             for uni_type in self.config.university_types:
                 for trial in range(self.config.num_trials):

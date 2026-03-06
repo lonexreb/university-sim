@@ -54,13 +54,19 @@ async def main():
     from src.llm.gateway import LLMGateway
     from src.core.simulation_engine import SimulationEngine
     from src.core.game_master import GameMaster
-    from src.agents import create_agents_from_config
-    from src.metrics import MetricsTracker
+    from src.agents import create_agents_from_config, WorkspaceManager
+    from src.metrics import MetricsTracker, MoltDynamicsMetrics
 
     gateway = LLMGateway(default_provider=args.provider)
     game_master = GameMaster(gateway, uni_config)
     agents = create_agents_from_config(uni_config, gateway)
     metrics = MetricsTracker(uni_config.get("success_metric", "research_output"))
+
+    # Cherry-picked systems (OpenClaw + Moltbook inspired)
+    molt_dynamics = MoltDynamicsMetrics()
+    workspace_mgr = WorkspaceManager(
+        Path(args.output) / "workspaces" / f"{args.university}_{args.provider}"
+    )
 
     engine = SimulationEngine(
         university_config=uni_config,
@@ -68,12 +74,15 @@ async def main():
         game_master=game_master,
         llm_gateway=gateway,
         metrics_tracker=metrics,
+        molt_dynamics=molt_dynamics,
+        workspace_manager=workspace_mgr,
     )
 
     # Run simulation
     print(f"Starting {args.university} simulation with {args.provider}")
     print(f"  Agents: {len(agents)}")
     print(f"  Steps: {args.steps}")
+    print(f"  Features: messaging, task board, molt dynamics, workspaces")
     print()
 
     await engine.run(num_steps=args.steps)
@@ -87,6 +96,9 @@ async def main():
         },
         "final_metrics": metrics.get_final_metrics(),
         "cost": gateway.get_cost_summary(),
+        "messaging_stats": engine.message_router.get_stats(),
+        "task_board_stats": engine.task_board.get_stats(),
+        "molt_dynamics": molt_dynamics.get_summary(),
     }
 
     output_path = Path(args.output) / f"{args.university}_{args.provider}.json"
@@ -96,6 +108,7 @@ async def main():
     print(f"\nResults saved to {output_path}")
     print(f"Total cost: ${gateway.get_cost_summary()['total_cost_usd']:.2f}")
     print(f"Primary score: {metrics.get_final_metrics().get('primary_score', 0):.2f}")
+    print(f"Emergence score: {molt_dynamics.compute_emergence_score():.2f}")
 
 
 if __name__ == "__main__":

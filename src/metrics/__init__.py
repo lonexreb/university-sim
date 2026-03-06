@@ -3,6 +3,7 @@ from .network_metrics import NetworkMetrics
 from .prestige_metrics import PrestigeMetrics
 from .accessibility_metrics import AccessibilityMetrics
 from .coordination_metrics import CoordinationMetrics, MetricsTracker
+from .molt_dynamics import MoltDynamicsMetrics
 
 __all__ = [
     "ResearchMetrics",
@@ -12,4 +13,5 @@ __all__ = [
     "AccessibilityMetrics",
     "CoordinationMetrics",
     "MetricsTracker",
+    "MoltDynamicsMetrics",
 ]
