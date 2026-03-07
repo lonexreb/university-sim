@@ -38,6 +38,14 @@ WorkspaceManager (per-agent persistence)
 - Academic calendar with phases: Semester Start, Mid-Semester, Application Period, Finals, Summer Research
 - Parallelized agent observe/plan/act via asyncio
 
+### Always-On Mode
+- **Continuous 24/7 simulation**: All 4 universities run as parallel async loops that restart automatically
+- **Cross-cycle learning**: Agents restore memory and state from previous runs via Supabase persistence
+- **Error isolation**: One university crashing doesn't affect others -- auto-retries after configurable interval
+- **API control**: Start/stop/pause/resume via REST endpoints (`/api/always-on/*`)
+- **Auto-start**: Set `ALWAYS_ON=true` env var to start on API boot, or trigger via API endpoint
+- **Configurable concurrency**: Semaphore-based throttling (`ALWAYS_ON_MAX_CONCURRENT`, default 2)
+
 ### Coordination Systems (OpenClaw-inspired)
 - **Inter-Agent Messaging**: P2P direct messages + broadcast filtered by role/department
 - **Shared Task Board**: Agents post tasks with priority and dependencies; others claim and complete them
@@ -111,6 +119,34 @@ npm run dev
 
 Open http://localhost:3000 to access the dashboard.
 
+### Always-On Mode
+
+```bash
+# Option 1: Auto-start on boot
+ALWAYS_ON=true python scripts/run_api.py
+
+# Option 2: Start via API
+python scripts/run_api.py
+curl -X POST localhost:8000/api/always-on/start
+curl localhost:8000/api/always-on/status
+curl -X POST localhost:8000/api/always-on/stop
+
+# Option 3: Start with custom provider/interval
+curl -X POST "localhost:8000/api/always-on/start?provider=qwen&interval=120"
+
+# Pause/resume a single university
+curl -X POST localhost:8000/api/always-on/tech_school/pause
+curl -X POST localhost:8000/api/always-on/tech_school/resume
+```
+
+Environment variables for always-on mode:
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ALWAYS_ON` | `false` | Auto-start on API boot |
+| `ALWAYS_ON_PROVIDER` | `gemini` | LLM provider (cheapest default) |
+| `ALWAYS_ON_INTERVAL` | `60` | Seconds between cycles |
+| `ALWAYS_ON_MAX_CONCURRENT` | `2` | Max universities running in parallel |
+
 ## Project Structure
 
 ```
@@ -120,13 +156,13 @@ src/
   llm/            # LLMGateway (LiteLLM multi-provider), TokenTracker
   metrics/        # Research, Network, Prestige, Accessibility, Coordination, MoltDynamics
   benchmarking/   # Parallel ExperimentRunner, StatisticalAnalysis, ReportGenerator
-  api/            # FastAPI backend with Supabase, WebSocket broadcasting
+  api/            # FastAPI backend with Supabase, WebSocket broadcasting, always-on runner
 web/              # Next.js 16 + React 19 + Tailwind 4 + D3 + Recharts dashboard
 config/
   universities/   # 4 archetype YAML configs
   simulation.yaml # Global settings
 scripts/          # CLI runners
-tests/            # 78 tests
+tests/            # 104 tests
 ```
 
 ## LLM Providers

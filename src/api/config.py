@@ -15,6 +15,10 @@ class Settings:
     supabase_url: str = os.getenv("SUPABASE_URL", "")
     supabase_anon_key: str = os.getenv("SUPABASE_ANON_KEY", "")
     supabase_service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    always_on_provider: str = os.getenv("ALWAYS_ON_PROVIDER", "gemini")
+    always_on_interval: int = int(os.getenv("ALWAYS_ON_INTERVAL", "60"))
+    always_on_auto_start: bool = os.getenv("ALWAYS_ON", "").lower() in ("true", "1", "yes")
+    always_on_max_concurrent: int = int(os.getenv("ALWAYS_ON_MAX_CONCURRENT", "2"))
     cors_origins: list[str] | None = None
 
     def __post_init__(self):

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.config import settings
-from src.api.routers import agents, events_ws, simulations
+from src.api.routers import agents, always_on, events_ws, simulations
 
 
 @asynccontextmanager
@@ -20,8 +20,26 @@ async def lifespan(app: FastAPI):
         print("Supabase client initialized")
     except Exception as e:
         print(f"Warning: Supabase not configured ({e}). API will start but DB operations will fail.")
+
+    # Initialize always-on runner (stored on app.state, started via API or env var)
+    from src.api.services.always_on_runner import AlwaysOnRunner
+    runner = AlwaysOnRunner(
+        provider=settings.always_on_provider,
+        step_interval=settings.always_on_interval,
+        max_concurrent=settings.always_on_max_concurrent,
+    )
+    app.state.always_on_runner = runner
+
+    if settings.always_on_auto_start:
+        await runner.start()
+        print(f"Always-on runner auto-started (provider={settings.always_on_provider})")
+
     yield
-    # Shutdown: nothing to clean up
+
+    # Shutdown: stop always-on runner
+    if runner._running:
+        await runner.stop()
+        print("Always-on runner stopped")
 
 
 def create_app() -> FastAPI:
@@ -41,6 +59,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(agents.router)
+    app.include_router(always_on.router)
     app.include_router(simulations.router)
     app.include_router(events_ws.router)
 

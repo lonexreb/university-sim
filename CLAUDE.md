@@ -12,6 +12,7 @@ Multi-agent university simulation benchmark. LLM-powered agents (professors, stu
 - **Moltbook/Molt Dynamics-inspired metrics**: emergence score, role specialization, core-periphery
 - **Per-agent workspace persistence**: save/load agent state to disk (OpenClaw workspaces)
 - **Parallel benchmark runner**: semaphore-based concurrent trials
+- **Always-on runner**: continuous 24/7 simulation loops with cross-cycle state restoration
 
 ## Project Structure
 ```
@@ -21,12 +22,16 @@ src/
   llm/            # LLMGateway (LiteLLM), TokenTracker
   metrics/        # Research, Network, Prestige, Accessibility, Coordination, MoltDynamics + MetricsTracker
   benchmarking/   # ExperimentRunner (parallel), StatisticalAnalysis, ReportGenerator
+  api/
+    routers/      # simulations, agents, events_ws, always_on
+    services/     # simulation_service, always_on_runner, agent_service, event_broadcaster
+    models/       # database (Supabase client), schemas (Pydantic)
 config/
   universities/   # tech_school, business_school, legacy_school, commonwealth (YAML)
   agents/         # professor/student/staff/applicant templates (YAML, not yet wired in)
   simulation.yaml # global sim settings
 scripts/          # run_simulation.py, run_benchmark.py, analyze_results.py
-tests/            # pytest suite (78 tests, all passing)
+tests/            # pytest suite (104 tests, all passing)
 ```
 
 ## Commands
@@ -45,6 +50,14 @@ python scripts/run_benchmark.py --providers qwen kimi gemini --trials 3
 
 # Analyze results
 python scripts/analyze_results.py results/benchmark_report.json --format summary
+
+# Always-on mode (auto-start)
+ALWAYS_ON=true python scripts/run_api.py
+
+# Always-on mode (API-triggered)
+curl -X POST localhost:8000/api/always-on/start
+curl localhost:8000/api/always-on/status
+curl -X POST localhost:8000/api/always-on/stop
 ```
 
 ## Key Patterns
@@ -58,6 +71,8 @@ python scripts/analyze_results.py results/benchmark_report.json --format summary
 - `MoltDynamicsMetrics` tracks emergence score, specialization, core-periphery, comm dynamics
 - `WorkspaceManager` persists agent state to disk at checkpoints for resume and analysis
 - `BenchmarkRunner` runs trials concurrently per-provider with `max_concurrent` semaphore
+- `AlwaysOnRunner` runs 4 universities as parallel async loops; restores agent state across cycles via `SupabaseMemoryStore`
+- Always-on config via env vars: `ALWAYS_ON`, `ALWAYS_ON_PROVIDER`, `ALWAYS_ON_INTERVAL`, `ALWAYS_ON_MAX_CONCURRENT`
 
 ## University Archetypes & Success Metrics
 | Config | Type | Success Metric |
@@ -102,6 +117,8 @@ python scripts/analyze_results.py results/benchmark_report.json --format summary
 - [x] Next.js live dashboard with 6 panels (emergence, messages, task board, metrics, graph, roster)
 - [x] FastAPI backend wired with MoltDynamics + WorkspaceManager
 - [x] GitHub repo on lonexreb account
+- [x] Always-on simulation runner (continuous 24/7, cross-cycle state restore, API control)
+- [x] 104 tests passing
 - [ ] End-to-end smoke test with real LLM API
 - [ ] Fix commonwealth type mismatch
 - [ ] Wire in agent config templates

@@ -41,6 +41,7 @@ This is not a chatbot arena. Agents don't converse -- they observe, plan, and ac
 3. The emergence score captures real differences in agent self-organization
 4. The live dashboard makes it viscerally clear what's happening inside the simulation
 5. Benchmark results are reproducible across trials
+6. All 4 universities can run continuously 24/7, with agents accumulating memory and improving coordination across cycles
 
 ## Non-Goals
 
