@@ -27,25 +27,25 @@ function extractStats(events: SimulationEvent[]): TaskBoardStats | null {
 }
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
-  open: { label: "Open", color: "text-blue-400", bg: "bg-blue-900/30 border-blue-800/50" },
-  claimed: { label: "Claimed", color: "text-amber-400", bg: "bg-amber-900/30 border-amber-800/50" },
-  in_progress: { label: "In Progress", color: "text-purple-400", bg: "bg-purple-900/30 border-purple-800/50" },
-  completed: { label: "Completed", color: "text-emerald-400", bg: "bg-emerald-900/30 border-emerald-800/50" },
-  failed: { label: "Failed", color: "text-red-400", bg: "bg-red-900/30 border-red-800/50" },
-  blocked: { label: "Blocked", color: "text-zinc-500", bg: "bg-zinc-800/50 border-zinc-700/50" },
+  open: { label: "Open", color: "text-[#00e5ff]", bg: "bg-[#00e5ff]/10 border-[#00e5ff]/20 shadow-[0_0_8px_rgba(0,229,255,0.05)]" },
+  claimed: { label: "Claimed", color: "text-[#ffd700]", bg: "bg-[#ffd700]/10 border-[#ffd700]/20 shadow-[0_0_8px_rgba(255,215,0,0.05)]" },
+  in_progress: { label: "In Progress", color: "text-[#bb86fc]", bg: "bg-[#bb86fc]/10 border-[#bb86fc]/20 shadow-[0_0_8px_rgba(187,134,252,0.05)]" },
+  completed: { label: "Completed", color: "text-[#00ff88]", bg: "bg-[#00ff88]/10 border-[#00ff88]/20 shadow-[0_0_8px_rgba(0,255,136,0.05)]" },
+  failed: { label: "Failed", color: "text-[#ff5555]", bg: "bg-[#ff5555]/10 border-[#ff5555]/20 shadow-[0_0_8px_rgba(255,85,85,0.05)]" },
+  blocked: { label: "Blocked", color: "text-[#8892b0]/60", bg: "bg-[#8892b0]/5 border-[#8892b0]/15 shadow-[0_0_8px_rgba(136,146,176,0.03)]" },
 };
 
 function KanbanColumn({ status, count }: { status: string; count: number }) {
   const config = STATUS_CONFIG[status] || {
     label: status,
-    color: "text-zinc-400",
-    bg: "bg-zinc-800/50 border-zinc-700/50",
+    color: "text-[#8892b0]",
+    bg: "bg-[#8892b0]/5 border-[#8892b0]/15",
   };
 
   return (
     <div className={`rounded-lg border ${config.bg} p-3 flex flex-col items-center`}>
       <div className={`text-2xl font-bold ${config.color}`}>{count}</div>
-      <div className="text-[10px] text-zinc-500 uppercase tracking-wider mt-0.5">
+      <div className="text-[10px] text-[#8892b0]/70 uppercase tracking-wider mt-0.5">
         {config.label}
       </div>
     </div>
@@ -58,20 +58,20 @@ export default function TaskBoardView({ events }: { events: SimulationEvent[] })
   const statuses = ["open", "claimed", "in_progress", "completed", "failed", "blocked"];
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 flex flex-col">
-      <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl flex flex-col">
+      <div className="px-4 py-3 border-b border-cyan-500/10 flex items-center justify-between">
+        <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
           Task Board
         </h3>
         {stats && (
-          <span className="text-[10px] text-zinc-500">
+          <span className="text-[10px] text-[#8892b0]/70">
             {stats.total_tasks} tasks &middot; {(stats.completion_rate * 100).toFixed(0)}% done
           </span>
         )}
       </div>
 
       {!stats || stats.total_tasks === 0 ? (
-        <div className="flex items-center justify-center h-36 text-zinc-600 text-sm">
+        <div className="flex items-center justify-center h-36 text-[#8892b0]/50 text-sm">
           No shared tasks yet...
         </div>
       ) : (
@@ -84,7 +84,7 @@ export default function TaskBoardView({ events }: { events: SimulationEvent[] })
           </div>
 
           {/* Summary stats */}
-          <div className="grid grid-cols-4 gap-3 pt-2 border-t border-zinc-800">
+          <div className="grid grid-cols-4 gap-3 pt-2 border-t border-cyan-500/10">
             {[
               ["Creators", stats.unique_creators],
               ["Assignees", stats.unique_assignees],
@@ -92,8 +92,8 @@ export default function TaskBoardView({ events }: { events: SimulationEvent[] })
               ["Events", stats.total_events],
             ].map(([label, val]) => (
               <div key={label as string} className="text-center">
-                <div className="text-sm font-medium text-zinc-200">{val}</div>
-                <div className="text-[10px] text-zinc-600">{label}</div>
+                <div className="text-sm font-medium text-cyan-100">{val}</div>
+                <div className="text-[10px] text-[#8892b0]/50">{label}</div>
               </div>
             ))}
           </div>

@@ -70,13 +70,13 @@ export default function ReplayPage() {
 
   if (loading) {
     return (
-      <div className="text-center py-24 text-zinc-500">Loading replay...</div>
+      <div className="text-center py-24 text-[#8892b0]">Loading replay...</div>
     );
   }
 
   if (!run) {
     return (
-      <div className="text-center py-24 text-zinc-500">Run not found.</div>
+      <div className="text-center py-24 text-[#8892b0]">Run not found.</div>
     );
   }
 
@@ -86,18 +86,18 @@ export default function ReplayPage() {
         <h1 className="text-3xl font-bold tracking-tight text-white">
           Replay: {run.university_type.replace(/_/g, " ")}
         </h1>
-        <p className="mt-1 text-zinc-400">
+        <p className="mt-1 text-[#8892b0]">
           Provider: {run.provider} &middot; Status: {run.status} &middot;{" "}
           {allEvents.length} events
         </p>
       </div>
 
       {/* Timeline scrubber */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-3">
+      <div className="glass-panel p-4 space-y-3">
         <div className="flex items-center gap-4">
           <button
             onClick={handlePlayPause}
-            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-700 transition w-24"
+            className="rounded-lg border border-cyan-500/20 bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-2 text-sm text-white font-medium hover:shadow-[0_0_16px_rgba(0,229,255,0.3)] transition w-24"
           >
             {playing ? "Pause" : currentStep >= maxStep ? "Replay" : "Play"}
           </button>
@@ -106,11 +106,11 @@ export default function ReplayPage() {
               setPlaying(false);
               setCurrentStep(0);
             }}
-            className="rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-700 transition"
+            className="rounded-lg border border-cyan-500/15 bg-cyan-500/5 px-4 py-2 text-sm text-[#ccd6f6] hover:border-cyan-500/30 transition"
           >
             Reset
           </button>
-          <span className="text-sm text-zinc-400 tabular-nums">
+          <span className="text-sm text-[#8892b0] tabular-nums">
             Step {currentStep} / {maxStep}
           </span>
         </div>
@@ -123,7 +123,7 @@ export default function ReplayPage() {
             setPlaying(false);
             setCurrentStep(Number(e.target.value));
           }}
-          className="w-full accent-blue-500"
+          className="w-full"
         />
       </div>
 

@@ -43,14 +43,14 @@ export default function SimulationControls({
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-5 space-y-4">
-      <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl p-5 space-y-4">
+      <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
         New Simulation
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">
+          <label className="block text-xs text-[#8892b0]/70 mb-1">
             University
           </label>
           <select
@@ -58,7 +58,7 @@ export default function SimulationControls({
             onChange={(e) =>
               setConfig({ ...config, university_type: e.target.value })
             }
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-cyan-500/15 bg-[rgba(13,31,60,0.5)] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:shadow-[0_0_10px_rgba(0,229,255,0.15)] focus:outline-none"
           >
             {UNIVERSITY_TYPES.map((u) => (
               <option key={u.value} value={u.value}>
@@ -69,13 +69,13 @@ export default function SimulationControls({
         </div>
 
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">Provider</label>
+          <label className="block text-xs text-[#8892b0]/70 mb-1">Provider</label>
           <select
             value={config.provider}
             onChange={(e) =>
               setConfig({ ...config, provider: e.target.value })
             }
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-cyan-500/15 bg-[rgba(13,31,60,0.5)] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:shadow-[0_0_10px_rgba(0,229,255,0.15)] focus:outline-none"
           >
             {PROVIDERS.map((p) => (
               <option key={p.value} value={p.value}>
@@ -86,7 +86,7 @@ export default function SimulationControls({
         </div>
 
         <div>
-          <label className="block text-xs text-zinc-500 mb-1">Steps</label>
+          <label className="block text-xs text-[#8892b0]/70 mb-1">Steps</label>
           <input
             type="number"
             min={1}
@@ -95,7 +95,7 @@ export default function SimulationControls({
             onChange={(e) =>
               setConfig({ ...config, num_steps: Number(e.target.value) })
             }
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-cyan-500/15 bg-[rgba(13,31,60,0.5)] px-3 py-2 text-sm text-white focus:border-cyan-500 focus:shadow-[0_0_10px_rgba(0,229,255,0.15)] focus:outline-none"
           />
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function SimulationControls({
       <button
         onClick={handleStart}
         disabled={loading}
-        className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full rounded-lg bg-gradient-to-r from-cyan-500 to-teal-500 px-4 py-2.5 text-sm font-medium text-white transition hover:shadow-[0_0_20px_rgba(0,229,255,0.3)] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? "Starting..." : "Start Simulation"}
       </button>

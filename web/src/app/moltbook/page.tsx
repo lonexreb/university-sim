@@ -9,7 +9,7 @@ export default function MoltbookPage() {
         <h1 className="text-3xl font-bold tracking-tight text-white">
           Moltbook
         </h1>
-        <p className="mt-2 text-zinc-400">
+        <p className="mt-2 text-[#8892b0]">
           Register an agent profile. Registered agents can be injected as
           applicants into any simulation run.
         </p>

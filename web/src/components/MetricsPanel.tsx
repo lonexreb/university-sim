@@ -60,30 +60,30 @@ export default function MetricsPanel({
   const latest = data[data.length - 1];
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 flex flex-col">
-      <div className="px-4 py-3 border-b border-zinc-800">
-        <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl flex flex-col">
+      <div className="px-4 py-3 border-b border-cyan-500/10">
+        <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
           Metrics
         </h3>
       </div>
 
       {/* Summary cards */}
       {latest && (
-        <div className="grid grid-cols-5 gap-px bg-zinc-800 border-b border-zinc-800">
+        <div className="grid grid-cols-5 gap-px bg-cyan-500/5 border-b border-cyan-500/10">
           {(
             [
-              ["Coord.", latest.coordination, "text-emerald-400"],
-              ["Research", latest.research, "text-blue-400"],
-              ["Network", latest.network, "text-purple-400"],
-              ["Emergence", latest.emergence, "text-rose-400"],
+              ["Coord.", latest.coordination, "text-[#00ff88]"],
+              ["Research", latest.research, "text-[#00e5ff]"],
+              ["Network", latest.network, "text-[#bb86fc]"],
+              ["Emergence", latest.emergence, "text-[#ff6b9d]"],
               ["Access.", latest.accessibility, "text-cyan-400"],
             ] as const
           ).map(([label, val, color]) => (
-            <div key={label} className="bg-zinc-900 px-3 py-2 text-center">
+            <div key={label} className="bg-[rgba(13,31,60,0.7)] px-3 py-2 text-center">
               <div className={`text-lg font-bold ${color}`}>
                 {typeof val === "number" ? val.toFixed(1) : val}
               </div>
-              <div className="text-xs text-zinc-500">{label}</div>
+              <div className="text-xs text-[#8892b0]/70">{label}</div>
             </div>
           ))}
         </div>
@@ -92,52 +92,53 @@ export default function MetricsPanel({
       {/* Chart */}
       <div className="p-4 h-64">
         {data.length < 2 ? (
-          <div className="flex items-center justify-center h-full text-zinc-600 text-sm">
+          <div className="flex items-center justify-center h-full text-[#8892b0]/50 text-sm">
             Waiting for metrics data...
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,229,255,0.08)" />
               <XAxis
                 dataKey="step"
-                stroke="#52525b"
+                stroke="#8892b0"
                 tick={{ fontSize: 10 }}
               />
-              <YAxis stroke="#52525b" tick={{ fontSize: 10 }} />
+              <YAxis stroke="#8892b0" tick={{ fontSize: 10 }} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#18181b",
-                  border: "1px solid #3f3f46",
+                  backgroundColor: "rgba(13,31,60,0.9)",
+                  border: "1px solid rgba(0,229,255,0.2)",
                   borderRadius: "8px",
                   fontSize: 12,
+                  backdropFilter: "blur(12px)",
                 }}
               />
               <Line
                 type="monotone"
                 dataKey="coordination"
-                stroke="#34d399"
+                stroke="#00ff88"
                 strokeWidth={2}
                 dot={false}
               />
               <Line
                 type="monotone"
                 dataKey="research"
-                stroke="#60a5fa"
+                stroke="#00e5ff"
                 strokeWidth={2}
                 dot={false}
               />
               <Line
                 type="monotone"
                 dataKey="network"
-                stroke="#a78bfa"
+                stroke="#bb86fc"
                 strokeWidth={2}
                 dot={false}
               />
               <Line
                 type="monotone"
                 dataKey="emergence"
-                stroke="#fb7185"
+                stroke="#ff6b9d"
                 strokeWidth={2}
                 dot={false}
                 strokeDasharray="4 2"

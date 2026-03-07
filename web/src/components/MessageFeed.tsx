@@ -71,13 +71,13 @@ export default function MessageFeed({ events }: { events: SimulationEvent[] }) {
   }, [messages.length]);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 flex flex-col">
-      <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl flex flex-col">
+      <div className="px-4 py-3 border-b border-cyan-500/10 flex items-center justify-between">
+        <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
           Agent Messages
         </h3>
         {stats && (
-          <div className="flex gap-3 text-[10px] text-zinc-500">
+          <div className="flex gap-3 text-[10px] text-[#8892b0]/70">
             <span>{stats.total_messages} total</span>
             <span>{stats.unique_senders} senders</span>
           </div>
@@ -86,16 +86,16 @@ export default function MessageFeed({ events }: { events: SimulationEvent[] }) {
 
       {/* Stats bar */}
       {stats && stats.total_messages > 0 && (
-        <div className="grid grid-cols-4 gap-px bg-zinc-800 border-b border-zinc-800">
+        <div className="grid grid-cols-4 gap-px bg-cyan-500/5 border-b border-cyan-500/10">
           {[
             ["Total", stats.total_messages],
             ["Direct", stats.by_type?.direct ?? 0],
             ["Broadcast", stats.by_type?.broadcast ?? 0],
             ["Avg Inbox", stats.avg_inbox_size.toFixed(1)],
           ].map(([label, val]) => (
-            <div key={label as string} className="bg-zinc-900 px-2 py-1.5 text-center">
-              <div className="text-sm font-semibold text-zinc-200">{val}</div>
-              <div className="text-[10px] text-zinc-600">{label}</div>
+            <div key={label as string} className="bg-[rgba(13,31,60,0.7)] px-2 py-1.5 text-center">
+              <div className="text-sm font-semibold text-cyan-100">{val}</div>
+              <div className="text-[10px] text-[#8892b0]/50">{label}</div>
             </div>
           ))}
         </div>
@@ -104,26 +104,26 @@ export default function MessageFeed({ events }: { events: SimulationEvent[] }) {
       {/* Message list */}
       <div className="flex-1 overflow-y-auto p-3 space-y-1 text-xs font-mono max-h-[300px]">
         {messages.length === 0 ? (
-          <p className="text-zinc-600 text-center py-8">
+          <p className="text-[#8892b0]/50 text-center py-8">
             No agent messages yet...
           </p>
         ) : (
           messages.slice(-100).map((msg, i) => (
             <div key={i} className="flex gap-2 leading-relaxed">
-              <span className="text-zinc-600 shrink-0 tabular-nums">
+              <span className="text-[#8892b0]/50 shrink-0 tabular-nums">
                 {String(msg.step).padStart(3, "0")}
               </span>
               <span
                 className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] font-medium ${
                   msg.type === "broadcast"
-                    ? "bg-amber-900/40 text-amber-400"
-                    : "bg-blue-900/40 text-blue-400"
+                    ? "bg-[#39ff14]/20 text-[#39ff14]"
+                    : "bg-cyan-500/20 text-cyan-400"
                 }`}
               >
                 {msg.type === "broadcast" ? "BCAST" : "DM"}
               </span>
-              <span className="text-teal-400 shrink-0">{msg.sender}</span>
-              <span className="text-zinc-500">{msg.content}</span>
+              <span className="text-[#00e5ff] shrink-0">{msg.sender}</span>
+              <span className="text-[#8892b0]">{msg.content}</span>
             </div>
           ))
         )}

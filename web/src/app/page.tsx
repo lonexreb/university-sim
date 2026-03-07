@@ -4,10 +4,13 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center gap-12 py-24">
       <div className="text-center space-y-4">
-        <h1 className="text-5xl font-bold tracking-tight">
+        <p className="font-mono text-xs tracking-[0.3em] text-[#00e5ff]/60 uppercase">
+          // MULTI-AGENT SIMULATION BENCHMARK
+        </p>
+        <h1 className="text-5xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 to-green-400 bg-clip-text text-transparent">
           University Sim
         </h1>
-        <p className="text-lg text-zinc-400 max-w-2xl">
+        <p className="text-lg text-[#8892b0] max-w-2xl">
           Multi-agent university simulation benchmark powered by LLMs.
           Concordia-style Game Master + OpenClaw-inspired messaging &amp; task coordination
           + Moltbook emergence metrics. Compare providers, watch agents interact in real-time.
@@ -44,19 +47,19 @@ export default function Home() {
           <Link
             key={card.href}
             href={card.href}
-            className="group rounded-xl border border-zinc-800 bg-zinc-900 p-6 transition hover:border-zinc-600 hover:bg-zinc-800/60"
+            className="group glass-panel glass-panel-hover p-6 transition"
           >
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-white group-hover:text-blue-400 transition">
+              <h2 className="text-lg font-semibold text-white group-hover:text-cyan-400 transition">
                 {card.title}
               </h2>
               {card.badge && (
-                <span className="text-[10px] font-medium bg-blue-900/40 text-blue-400 border border-blue-800/50 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-1.5 py-0.5 rounded">
                   {card.badge}
                 </span>
               )}
             </div>
-            <p className="mt-2 text-sm text-zinc-400">{card.desc}</p>
+            <p className="mt-2 text-sm text-[#8892b0]">{card.desc}</p>
           </Link>
         ))}
       </div>
@@ -78,8 +81,9 @@ export default function Home() {
           },
         ].map((f) => (
           <div key={f.title} className="text-center">
-            <h3 className="text-sm font-semibold text-zinc-300">{f.title}</h3>
-            <p className="mt-1 text-xs text-zinc-500">{f.desc}</p>
+            <div className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 mb-2" />
+            <h3 className="text-sm font-semibold text-[#ccd6f6]">{f.title}</h3>
+            <p className="mt-1 text-xs text-[#8892b0]">{f.desc}</p>
           </div>
         ))}
       </div>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
@@ -10,6 +10,11 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -34,22 +39,35 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-950 text-zinc-100`}
+        className={`${geistSans.variable} ${geistMono.variable} ${jetbrainsMono.variable} antialiased`}
       >
-        <nav className="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur sticky top-0 z-50">
+        {/* ---- HUD Navigation Bar ---- */}
+        <nav className="glass-panel-flat sticky top-0 z-50 border-b border-[rgba(0,229,255,0.12)]"
+          style={{
+            boxShadow: "0 1px 30px rgba(0, 229, 255, 0.08), inset 0 -1px 0 rgba(0, 229, 255, 0.15)",
+          }}
+        >
           <div className="mx-auto max-w-7xl flex items-center justify-between px-6 py-3">
-            <Link
-              href="/"
-              className="text-lg font-bold tracking-tight text-white"
-            >
-              University Sim
+            {/* Logo */}
+            <Link href="/" className="flex items-center gap-3 group">
+              {/* Pulsing system-online dot */}
+              <span
+                className="animate-pulse-green inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: "#39ff14" }}
+                aria-label="System online"
+              />
+              <span className="text-gradient text-lg font-bold tracking-tight">
+                University Sim
+              </span>
             </Link>
-            <div className="flex gap-6 text-sm font-medium">
+
+            {/* Nav links */}
+            <div className="flex gap-7 text-sm font-medium">
               {NAV_LINKS.map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="text-zinc-400 transition hover:text-white"
+                  className="nav-link py-1"
                 >
                   {l.label}
                 </Link>
@@ -57,7 +75,11 @@ export default function RootLayout({
             </div>
           </div>
         </nav>
-        <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
+
+        {/* ---- Main Content ---- */}
+        <main className="mx-auto max-w-7xl px-6 py-8 animate-fade-in-up">
+          {children}
+        </main>
       </body>
     </html>
   );

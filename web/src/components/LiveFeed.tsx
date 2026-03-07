@@ -4,18 +4,18 @@ import { useEffect, useRef } from "react";
 import { SimulationEvent } from "@/lib/api";
 
 const EVENT_COLORS: Record<string, string> = {
-  simulation_start: "text-green-400",
-  simulation_end: "text-red-400",
-  step_start: "text-zinc-500",
-  phase_change: "text-yellow-400",
-  agent_observe: "text-cyan-400",
-  agent_plan: "text-sky-400",
-  agent_act: "text-blue-400",
-  gm_resolve: "text-purple-400",
-  metrics_update: "text-emerald-400",
-  agent_inject: "text-orange-400",
-  checkpoint: "text-amber-400",
-  error: "text-red-500",
+  simulation_start: "text-[#39ff14]",
+  simulation_end: "text-[#ff5555]",
+  step_start: "text-[#8892b0]/50",
+  phase_change: "text-[#ffd700]",
+  agent_observe: "text-[#00e5ff]",
+  agent_plan: "text-[#00bcd4]",
+  agent_act: "text-[#00e5ff]",
+  gm_resolve: "text-[#bb86fc]",
+  metrics_update: "text-[#00ff88]",
+  agent_inject: "text-[#ff9800]",
+  checkpoint: "text-[#ffd700]",
+  error: "text-[#ff5555]",
 };
 
 function formatEvent(event: SimulationEvent): string {
@@ -61,29 +61,29 @@ export default function LiveFeed({ events }: { events: SimulationEvent[] }) {
   }, [events.length]);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 flex flex-col h-full">
-      <div className="px-4 py-3 border-b border-zinc-800">
-        <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl flex flex-col h-full">
+      <div className="px-4 py-3 border-b border-cyan-500/10">
+        <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
           Live Feed
         </h3>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-1 text-xs font-mono max-h-[500px]">
         {events.length === 0 ? (
-          <p className="text-zinc-600 text-center py-8">
+          <p className="text-[#8892b0]/50 text-center py-8">
             Waiting for events...
           </p>
         ) : (
           events.map((ev, i) => (
             <div key={i} className="flex gap-2 leading-relaxed">
-              <span className="text-zinc-600 shrink-0 tabular-nums">
+              <span className="text-cyan-400/60 shrink-0 tabular-nums font-mono">
                 {String(ev.step).padStart(3, "0")}
               </span>
               <span
-                className={`shrink-0 w-28 ${EVENT_COLORS[ev.event_type] || "text-zinc-400"}`}
+                className={`shrink-0 w-28 ${EVENT_COLORS[ev.event_type] || "text-[#8892b0]"}`}
               >
                 {ev.event_type}
               </span>
-              <span className="text-zinc-300 truncate">
+              <span className="text-cyan-100 truncate">
                 {formatEvent(ev)}
               </span>
             </div>

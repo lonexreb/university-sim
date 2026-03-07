@@ -76,30 +76,30 @@ function ScoreGauge({ score }: { score: number }) {
           barSize={10}
         >
           <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-          <RadialBar dataKey="value" cornerRadius={5} background={{ fill: "#27272a" }} />
+          <RadialBar dataKey="value" cornerRadius={5} background={{ fill: "rgba(0,229,255,0.08)" }} />
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-4">
         <span className="text-2xl font-bold text-white">{score.toFixed(0)}</span>
-        <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Emergence</span>
+        <span className="text-[10px] text-cyan-400/80 uppercase tracking-wider font-mono">Emergence</span>
       </div>
     </div>
   );
 }
 
 function scoreColor(score: number): string {
-  if (score >= 70) return "#34d399";
-  if (score >= 40) return "#fbbf24";
-  return "#f87171";
+  if (score >= 70) return "#00ff88";
+  if (score >= 40) return "#ffd700";
+  return "#ff5555";
 }
 
 function StatRow({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div className="flex items-center justify-between py-1.5">
-      <span className="text-xs text-zinc-500">{label}</span>
+      <span className="text-xs text-[#8892b0]/70">{label}</span>
       <div className="text-right">
-        <span className="text-sm font-medium text-zinc-200">{value}</span>
-        {sub && <span className="text-[10px] text-zinc-600 ml-1">{sub}</span>}
+        <span className="text-sm font-medium text-cyan-100">{value}</span>
+        {sub && <span className="text-[10px] text-[#8892b0]/50 ml-1">{sub}</span>}
       </div>
     </div>
   );
@@ -109,15 +109,15 @@ export default function EmergencePanel({ events }: { events: SimulationEvent[] }
   const data = useMemo(() => extractEmergenceData(events), [events]);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 flex flex-col">
-      <div className="px-4 py-3 border-b border-zinc-800">
-        <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl flex flex-col">
+      <div className="px-4 py-3 border-b border-cyan-500/10">
+        <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
           Molt Dynamics
         </h3>
       </div>
 
       {!data ? (
-        <div className="flex items-center justify-center h-48 text-zinc-600 text-sm">
+        <div className="flex items-center justify-center h-48 text-[#8892b0]/50 text-sm">
           Waiting for emergence data...
         </div>
       ) : (
@@ -131,7 +131,7 @@ export default function EmergencePanel({ events }: { events: SimulationEvent[] }
           <div className="grid grid-cols-2 gap-4">
             {/* Specialization */}
             <div className="space-y-1">
-              <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
+              <div className="text-[10px] font-semibold text-cyan-400/60 uppercase tracking-wider font-mono">
                 Specialization
               </div>
               <StatRow
@@ -146,7 +146,7 @@ export default function EmergencePanel({ events }: { events: SimulationEvent[] }
 
             {/* Core-Periphery */}
             <div className="space-y-1">
-              <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
+              <div className="text-[10px] font-semibold text-cyan-400/60 uppercase tracking-wider font-mono">
                 Core-Periphery
               </div>
               <StatRow
@@ -162,7 +162,7 @@ export default function EmergencePanel({ events }: { events: SimulationEvent[] }
 
             {/* Communication */}
             <div className="space-y-1">
-              <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
+              <div className="text-[10px] font-semibold text-cyan-400/60 uppercase tracking-wider font-mono">
                 Communication
               </div>
               <StatRow
@@ -177,7 +177,7 @@ export default function EmergencePanel({ events }: { events: SimulationEvent[] }
 
             {/* Task Coordination */}
             <div className="space-y-1">
-              <div className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
+              <div className="text-[10px] font-semibold text-cyan-400/60 uppercase tracking-wider font-mono">
                 Task Board
               </div>
               <StatRow

@@ -34,7 +34,7 @@ export default function AgentsPage() {
           <h1 className="text-3xl font-bold tracking-tight text-white">
             Agent Directory
           </h1>
-          <p className="mt-1 text-zinc-400">
+          <p className="mt-1 text-[#8892b0]">
             {agents.length} registered agent{agents.length !== 1 ? "s" : ""}
           </p>
         </div>
@@ -42,7 +42,7 @@ export default function AgentsPage() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+          className="glass-panel rounded-lg px-3 py-2 text-sm text-white focus:border-cyan-500/40 focus:outline-none"
         >
           <option value="">All statuses</option>
           <option value="registered">Registered</option>
@@ -54,11 +54,11 @@ export default function AgentsPage() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-zinc-500">Loading agents...</div>
+        <div className="text-center py-12 text-[#8892b0]">Loading agents...</div>
       ) : agents.length === 0 ? (
-        <div className="text-center py-12 text-zinc-500">
+        <div className="text-center py-12 text-[#8892b0]">
           No agents found. Register one via{" "}
-          <a href="/moltbook" className="text-blue-400 hover:underline">
+          <a href="/moltbook" className="text-cyan-400 hover:underline">
             Moltbook
           </a>
           .

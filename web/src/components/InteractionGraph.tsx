@@ -19,20 +19,20 @@ interface GraphLink extends d3.SimulationLinkDatum<GraphNode> {
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  write_paper: "#60a5fa",     // blue - research
-  submit_grant: "#a78bfa",    // purple - funding
-  teach_class: "#34d399",     // green - teaching
-  advise_student: "#fbbf24",  // amber - advising
-  collaborate: "#f472b6",     // pink - collaboration
-  study: "#67e8f9",           // cyan - student
-  attend_class: "#67e8f9",
-  do_research: "#60a5fa",
-  network: "#f472b6",
-  send_message: "#fb923c",    // orange - messaging
-  broadcast: "#fb923c",
-  post_task: "#e879f9",       // fuchsia - task board
-  claim_task: "#e879f9",
-  continue_work: "#71717a",   // gray - default
+  write_paper: "#00e5ff",     // cyan - research
+  submit_grant: "#bb86fc",    // purple - funding
+  teach_class: "#00ff88",     // green - teaching
+  advise_student: "#ffd700",  // gold - advising
+  collaborate: "#ff6b9d",     // pink - collaboration
+  study: "#00bcd4",           // teal - student
+  attend_class: "#00bcd4",
+  do_research: "#00e5ff",
+  network: "#ff6b9d",
+  send_message: "#ff9800",    // orange - messaging
+  broadcast: "#ff9800",
+  post_task: "#bb86fc",       // purple - task board
+  claim_task: "#bb86fc",
+  continue_work: "#8892b0",   // muted blue-gray - default
 };
 
 export default function InteractionGraph({
@@ -137,8 +137,8 @@ export default function InteractionGraph({
     // Legend
     const legendGroup = svg.append("g").attr("transform", "translate(8, 12)");
     const legendItems = [
-      { label: "Core", color: "#f472b6", r: 8 },
-      { label: "Periphery", color: "#3f3f46", r: 4 },
+      { label: "Core", color: "#00ff88", r: 8 },
+      { label: "Periphery", color: "rgba(136,146,176,0.3)", r: 4 },
     ];
     legendItems.forEach((item, i) => {
       const g = legendGroup.append("g").attr("transform", `translate(${i * 80}, 0)`);
@@ -146,7 +146,7 @@ export default function InteractionGraph({
       g.append("text")
         .attr("x", item.r * 2 + 6)
         .attr("y", 4)
-        .attr("fill", "#a1a1aa")
+        .attr("fill", "#8892b0")
         .attr("font-size", 10)
         .text(item.label);
     });
@@ -168,7 +168,7 @@ export default function InteractionGraph({
       .selectAll("line")
       .data(links)
       .join("line")
-      .attr("stroke", (d) => d.type === "message" ? "#fb923c" : "#3f3f46")
+      .attr("stroke", (d) => d.type === "message" ? "#ff9800" : "rgba(0,229,255,0.15)")
       .attr("stroke-width", (d) => Math.min(d.value, 5))
       .attr("stroke-opacity", 0.6);
 
@@ -178,9 +178,9 @@ export default function InteractionGraph({
       .data(nodes)
       .join("circle")
       .attr("r", (d) => d.actionCount >= coreThreshold ? 8 : 4)
-      .attr("fill", (d) => ROLE_COLORS[d.group] || "#71717a")
+      .attr("fill", (d) => ROLE_COLORS[d.group] || "#8892b0")
       .attr("stroke", (d) =>
-        d.actionCount >= coreThreshold ? "#f472b6" : "#18181b"
+        d.actionCount >= coreThreshold ? "#00ff88" : "rgba(13,31,60,0.7)"
       )
       .attr("stroke-width", (d) => d.actionCount >= coreThreshold ? 2 : 1);
 
@@ -204,13 +204,13 @@ export default function InteractionGraph({
   }, [nodes, links, coreThreshold]);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900 flex flex-col">
-      <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-zinc-300 uppercase tracking-wider">
+    <div className="rounded-2xl border border-cyan-500/10 bg-[rgba(13,31,60,0.7)] backdrop-blur-xl flex flex-col">
+      <div className="px-4 py-3 border-b border-cyan-500/10 flex items-center justify-between">
+        <h3 className="text-xs font-semibold text-cyan-400/80 uppercase tracking-[0.2em] font-mono">
           Interaction Graph
         </h3>
         {nodes.length > 0 && (
-          <span className="text-[10px] text-zinc-500">
+          <span className="text-[10px] text-[#8892b0]/70">
             {nodes.length} agents &middot; {links.length} edges &middot;{" "}
             {nodes.filter((n) => n.actionCount >= coreThreshold).length} core
           </span>
@@ -218,7 +218,7 @@ export default function InteractionGraph({
       </div>
       <div className="p-2 h-80">
         {nodes.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-zinc-600 text-sm">
+          <div className="flex items-center justify-center h-full text-[#8892b0]/50 text-sm">
             Waiting for agent interactions...
           </div>
         ) : (
