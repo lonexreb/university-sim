@@ -11,7 +11,7 @@ from uuid import UUID
 
 import yaml
 
-from src.agents import create_agents_from_config, ApplicantAgent, AgentIdentity, WorkspaceManager
+from src.agents import create_agents_from_config, ApplicantAgent, AgentIdentity, WorkspaceManager, SupabaseMemoryStore
 from src.core.events import EventBus, SimEvent, SimEventType
 from src.core.game_master import GameMaster
 from src.core.simulation_engine import SimulationEngine
@@ -126,6 +126,30 @@ async def start_simulation(
             Path("results/workspaces") / f"{university_type}_{run_id[:8]}"
         )
 
+        # Supabase-backed persistence for agent memory
+        supabase_store = SupabaseMemoryStore(sb)
+
+        # Try to restore agent state from a previous run of the same university
+        prev_run_id = supabase_store.get_latest_run_for_university(university_type)
+        if prev_run_id and prev_run_id != run_id:
+            print(f"  Restoring agent state from previous run: {prev_run_id[:8]}")
+            saved_states = supabase_store.load_all_agents(prev_run_id)
+            if saved_states:
+                # Match agents by name (IDs differ between runs)
+                name_to_saved = {}
+                for state in saved_states.values():
+                    identity = state.get("identity", {})
+                    if identity.get("name"):
+                        name_to_saved[identity["name"]] = state
+
+                restored = 0
+                for agent in agents:
+                    saved = name_to_saved.get(agent.identity.name)
+                    if saved:
+                        agent.restore_state(saved)
+                        restored += 1
+                print(f"  Restored {restored}/{len(agents)} agents from previous state")
+
         engine = SimulationEngine(
             university_config=config,
             agents=agents,
@@ -135,6 +159,8 @@ async def start_simulation(
             event_bus=event_bus,
             molt_dynamics=molt_dynamics,
             workspace_manager=workspace_mgr,
+            supabase_store=supabase_store,
+            run_id=run_id,
         )
 
         # Inject Moltbook applicants

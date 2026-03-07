@@ -24,6 +24,7 @@ from .task_board import TaskBoard
 if TYPE_CHECKING:
     from src.agents.base_agent import BaseAgent
     from src.agents.applicant import ApplicantAgent
+    from src.agents.supabase_store import SupabaseMemoryStore
     from src.agents.workspace import WorkspaceManager
     from src.llm.gateway import LLMGateway
     from src.metrics.coordination_metrics import MetricsTracker
@@ -86,6 +87,8 @@ class SimulationEngine:
         event_bus: EventBus | None = None,
         molt_dynamics: MoltDynamicsMetrics | None = None,
         workspace_manager: WorkspaceManager | None = None,
+        supabase_store: SupabaseMemoryStore | None = None,
+        run_id: str | None = None,
     ):
         self.config = university_config
         self.agents: Dict[str, BaseAgent] = {a.id: a for a in agents}
@@ -106,6 +109,8 @@ class SimulationEngine:
         self.task_board = TaskBoard()
         self.molt_dynamics = molt_dynamics
         self.workspace_manager = workspace_manager
+        self.supabase_store = supabase_store
+        self.run_id = run_id
 
         # Register all agents with the message router
         for agent in agents:
@@ -254,6 +259,15 @@ class SimulationEngine:
         # Final workspace save
         if self.workspace_manager:
             self.workspace_manager.save_all(self.agents)
+
+        # Final Supabase save
+        if self.supabase_store and self.run_id:
+            try:
+                self.supabase_store.save_all(
+                    self.agents, self.run_id, self.state.step
+                )
+            except Exception as e:
+                print(f"  Warning: Final Supabase save failed: {e}")
 
         final_data = {
             "final_step": self.state.step,
@@ -484,9 +498,18 @@ class SimulationEngine:
         summary = self.metrics.get_current_metrics()
         print(f"  Metrics: {json.dumps(summary, indent=2, default=str)}")
 
-        # Save agent workspaces
+        # Save agent workspaces (disk)
         if self.workspace_manager:
             self.workspace_manager.save_all(self.agents)
+
+        # Save agent state to Supabase (cloud persistence)
+        if self.supabase_store and self.run_id:
+            try:
+                self.supabase_store.save_all(
+                    self.agents, self.run_id, self.state.step
+                )
+            except Exception as e:
+                print(f"  Warning: Supabase checkpoint failed: {e}")
 
         checkpoint_data = {"day": day, "metrics": summary}
         checkpoint_data["messaging_stats"] = self.message_router.get_stats()

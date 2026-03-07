@@ -61,7 +61,7 @@ CREATE INDEX IF NOT EXISTS idx_events_run_step
 CREATE INDEX IF NOT EXISTS idx_events_run_seq
     ON simulation_events(simulation_run_id, sequence_num);
 
--- 4. Agent State Snapshots
+-- 4. Agent State Snapshots (identity, relationships, role state)
 CREATE TABLE IF NOT EXISTS agent_states (
     id BIGSERIAL PRIMARY KEY,
     simulation_run_id UUID NOT NULL REFERENCES simulation_runs(id) ON DELETE CASCADE,
@@ -71,11 +71,35 @@ CREATE TABLE IF NOT EXISTS agent_states (
     current_plan JSONB DEFAULT '[]',
     relationships JSONB DEFAULT '{}',
     recent_memories JSONB DEFAULT '[]',
-    created_at TIMESTAMPTZ DEFAULT NOW()
+    role_state JSONB DEFAULT '{}',
+    identity JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(simulation_run_id, agent_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_agent_states_run_step
     ON agent_states(simulation_run_id, step);
+CREATE INDEX IF NOT EXISTS idx_agent_states_run_agent
+    ON agent_states(simulation_run_id, agent_id);
+
+-- 5. Agent Memory Stream (granular per-memory persistence)
+CREATE TABLE IF NOT EXISTS agent_memory (
+    id BIGSERIAL PRIMARY KEY,
+    agent_id TEXT NOT NULL,
+    simulation_run_id UUID NOT NULL REFERENCES simulation_runs(id) ON DELETE CASCADE,
+    memory_id TEXT NOT NULL,
+    content TEXT NOT NULL,
+    importance REAL NOT NULL DEFAULT 5.0,
+    memory_type TEXT NOT NULL DEFAULT 'observation',
+    embedding JSONB,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(agent_id, memory_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_memory_agent_run
+    ON agent_memory(agent_id, simulation_run_id);
+CREATE INDEX IF NOT EXISTS idx_agent_memory_type
+    ON agent_memory(agent_id, memory_type);
 
 -- Enable Realtime for simulation_events
 ALTER PUBLICATION supabase_realtime ADD TABLE simulation_events;

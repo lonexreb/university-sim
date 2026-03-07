@@ -10,9 +10,10 @@ from __future__ import annotations
 import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Dict, List, Optional
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from .memory import MemorySystem
+from .memory import Memory, MemorySystem
 
 if TYPE_CHECKING:
     from src.llm.gateway import LLMGateway
@@ -87,6 +88,45 @@ class BaseAgent(ABC):
             f"RELEVANT MEMORIES:\n{memories_text}\n\n"
             f"CURRENT SITUATION:\n{situation}"
         )
+
+    def restore_state(self, saved_state: Dict[str, Any]):
+        """Restore agent state from a persistence layer (Supabase or disk).
+
+        Args:
+            saved_state: dict with keys: memories, relationships, role_state, current_plan
+        """
+        # Restore memory stream
+        memories = saved_state.get("memories", [])
+        for mem_data in memories:
+            memory = Memory(
+                id=mem_data.get("memory_id", mem_data.get("id", "")),
+                content=mem_data.get("content", ""),
+                importance=float(mem_data.get("importance", 5.0)),
+                memory_type=mem_data.get("memory_type", "observation"),
+                embedding=mem_data.get("embedding"),
+            )
+            # Parse timestamp
+            ts = mem_data.get("created_at") or mem_data.get("timestamp")
+            if isinstance(ts, str):
+                try:
+                    memory.timestamp = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                except (ValueError, TypeError):
+                    pass
+            self.memory.stream.append(memory)
+
+        # Restore relationships
+        if saved_state.get("relationships"):
+            self.relationships = saved_state["relationships"]
+
+        # Restore plan
+        if saved_state.get("current_plan"):
+            self.current_plan = saved_state["current_plan"]
+
+        # Restore role-specific state
+        role_state = saved_state.get("role_state", {})
+        for key, value in role_state.items():
+            if key != "current_plan" and hasattr(self, key):
+                setattr(self, key, value)
 
     def update_relationship(self, other_id: str, delta: float):
         """Adjust relationship strength with another agent."""

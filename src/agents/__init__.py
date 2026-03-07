@@ -11,6 +11,7 @@ from .it_staff import ITStaffAgent
 from .management import ManagementAgent
 from .applicant import ApplicantAgent
 from .workspace import AgentWorkspace, WorkspaceManager
+from .supabase_store import SupabaseMemoryStore
 
 __all__ = [
     "BaseAgent",
@@ -25,6 +26,7 @@ __all__ = [
     "ApplicantAgent",
     "AgentWorkspace",
     "WorkspaceManager",
+    "SupabaseMemoryStore",
     "create_agents_from_config",
 ]
 
