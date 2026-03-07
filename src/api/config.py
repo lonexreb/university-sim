@@ -19,14 +19,15 @@ class Settings:
 
     def __post_init__(self):
         if self.cors_origins is None:
-            object.__setattr__(
-                self,
-                "cors_origins",
-                [
-                    "http://localhost:3000",
-                    "http://127.0.0.1:3000",
-                ],
-            )
+            origins = [
+                "http://localhost:3000",
+                "http://127.0.0.1:3000",
+            ]
+            # Allow Vercel frontend URLs
+            extra = os.getenv("CORS_ORIGINS", "")
+            if extra:
+                origins.extend([o.strip() for o in extra.split(",") if o.strip()])
+            object.__setattr__(self, "cors_origins", origins)
 
 
 settings = Settings()
