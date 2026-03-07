@@ -19,6 +19,7 @@ class Settings:
     always_on_interval: int = int(os.getenv("ALWAYS_ON_INTERVAL", "60"))
     always_on_auto_start: bool = os.getenv("ALWAYS_ON", "").lower() in ("true", "1", "yes")
     always_on_max_concurrent: int = int(os.getenv("ALWAYS_ON_MAX_CONCURRENT", "2"))
+    port: int = int(os.getenv("PORT", "8000"))
     cors_origins: list[str] | None = None
 
     def __post_init__(self):

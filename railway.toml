@@ -7,3 +7,15 @@ healthcheckPath = "/api/health"
 healthcheckTimeout = 30
 restartPolicyType = "on_failure"
 restartPolicyMaxRetries = 3
+numReplicas = 1
+
+# Required env vars (set in Railway dashboard):
+# ALWAYS_ON=true
+# ALWAYS_ON_PROVIDER=gemini
+# ALWAYS_ON_INTERVAL=60
+# ALWAYS_ON_MAX_CONCURRENT=2
+# SUPABASE_URL=...
+# SUPABASE_ANON_KEY=...
+# SUPABASE_SERVICE_ROLE_KEY=...
+# GOOGLE_API_KEY=...
+# CORS_ORIGINS=https://your-frontend.vercel.app

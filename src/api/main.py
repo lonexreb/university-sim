@@ -65,7 +65,30 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     async def health():
-        return {"status": "ok"}
+        # Check Supabase connectivity
+        supabase_ok = False
+        try:
+            from src.api.models.database import get_supabase
+            client = get_supabase()
+            if client:
+                supabase_ok = True
+        except Exception:
+            pass
+
+        # Check always-on runner status
+        always_on_info = None
+        runner = getattr(app.state, "always_on_runner", None)
+        if runner is not None:
+            always_on_info = {
+                "running": runner._running,
+                "provider": settings.always_on_provider,
+            }
+
+        return {
+            "status": "ok",
+            "supabase": supabase_ok,
+            "always_on": always_on_info,
+        }
 
     return app
 
