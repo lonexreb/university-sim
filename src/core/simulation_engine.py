@@ -243,6 +243,7 @@ class SimulationEngine:
 
             # 6b. Process inter-agent messages and task board from actions
             self._process_agent_side_effects(actions, outcomes)
+            await self._emit_pending_admission_events()
 
             # 7. Record metrics
             self.metrics.record_step(step, self.agents, outcomes)
@@ -327,6 +328,54 @@ class SimulationEngine:
                 },
             )
         self.applicant_queue.clear()
+
+    async def inject_applicant(self, applicant: ApplicantAgent):
+        """Inject a single applicant mid-simulation (real-time admission)."""
+        self.agents[applicant.id] = applicant
+        self.message_router.register_agent(
+            applicant.id,
+            applicant.identity.role,
+            applicant.identity.department,
+        )
+        await self._emit(
+            SimEventType.AGENT_INJECT,
+            agent_id=applicant.id,
+            agent_name=applicant.identity.name,
+            data={
+                "role": applicant.identity.role,
+                "name": applicant.identity.name,
+                "department": applicant.identity.department,
+                "application_type": getattr(applicant, "application_type", "student"),
+            },
+        )
+
+        # Notify management agents about the new applicant
+        from .messaging import AgentMessage, MessageType
+
+        msg = AgentMessage(
+            sender_id=applicant.id,
+            message_type=MessageType.BROADCAST,
+            content=(
+                f"New admission application: {applicant.identity.name} "
+                f"is seeking admission as a {getattr(applicant, 'application_type', 'student')}. "
+                f"Please review their application."
+            ),
+            target_role="management",
+        )
+        self.message_router.send(msg)
+
+        # Also emit admission request event
+        await self._emit(
+            SimEventType.ADMISSION_REQUEST,
+            agent_id=applicant.id,
+            agent_name=applicant.identity.name,
+            data={
+                "applicant_id": applicant.id,
+                "name": applicant.identity.name,
+                "application_type": getattr(applicant, "application_type", "student"),
+                "department": applicant.identity.department,
+            },
+        )
 
     async def _gather_observations(self) -> Dict[str, str]:
         """All agents observe their environment + inbox messages (parallelized)."""
@@ -418,7 +467,7 @@ class SimulationEngine:
     def _process_agent_side_effects(
         self, actions: Dict[str, Dict], outcomes: list
     ):
-        """Process messaging, task board ops, and molt dynamics from agent actions."""
+        """Process messaging, task board ops, admission decisions, and molt dynamics."""
         from .messaging import AgentMessage, MessageType
 
         for agent_id, action in actions.items():
@@ -489,6 +538,34 @@ class SimulationEngine:
                         creator_role=creator.identity.role if creator else "",
                         assignee_role=agent.identity.role if agent else "",
                     )
+
+            # Handle review_application action (admission decisions)
+            if action_type == "review_application":
+                applicant_id = params.get("applicant_id", "")
+                decision = params.get("decision", "admit")
+                reason = params.get("reason", "")
+                applicant = self.agents.get(applicant_id)
+                if applicant and hasattr(applicant, "status"):
+                    applicant.status = "admitted" if decision == "admit" else "rejected"
+                # Queue admission decision event for async emission
+                if not hasattr(self, "_pending_admission_events"):
+                    self._pending_admission_events = []
+                self._pending_admission_events.append({
+                    "applicant_id": applicant_id,
+                    "decision": decision,
+                    "reason": reason,
+                    "reviewer_id": agent_id,
+                })
+
+    async def _emit_pending_admission_events(self):
+        """Emit any admission decision events queued during side-effect processing."""
+        events = getattr(self, "_pending_admission_events", [])
+        for evt in events:
+            await self._emit(
+                SimEventType.ADMISSION_DECISION,
+                data=evt,
+            )
+        self._pending_admission_events = []
 
     async def _checkpoint(self):
         """Save simulation state checkpoint."""

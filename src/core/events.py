@@ -29,6 +29,8 @@ class SimEventType(Enum):
     MEMORY_REFLECT = "memory_reflect"
     CHECKPOINT = "checkpoint"
     ERROR = "error"
+    ADMISSION_REQUEST = "admission_request"
+    ADMISSION_DECISION = "admission_decision"
 
 
 @dataclass

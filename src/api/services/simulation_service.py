@@ -201,6 +201,41 @@ async def start_simulation(
         _active_runs.pop(run_id, None)
 
 
+async def inject_realtime_applicant(
+    run_id: str, applicant_data: Dict[str, Any]
+) -> Optional[Dict[str, Any]]:
+    """Inject an applicant into a running simulation in real-time."""
+    engine = _active_runs.get(run_id)
+    if not engine:
+        return None
+
+    llm = engine.llm
+    identity = AgentIdentity(
+        name=applicant_data.get("name", "Applicant"),
+        role="applicant",
+        persona=applicant_data.get("persona", "A new applicant."),
+        goals=applicant_data.get("goals", ["Gain admission"]),
+        traits=applicant_data.get("traits", ["motivated"]),
+        department=applicant_data.get("department"),
+    )
+    applicant = ApplicantAgent(
+        identity=identity,
+        llm_gateway=llm,
+        application_type=applicant_data.get("application_type", "student"),
+        initial_memories=[
+            f"I am {identity.name}, applying as a {applicant_data.get('application_type', 'student')}.",
+        ],
+    )
+
+    await engine.inject_applicant(applicant)
+
+    return {
+        "applicant_id": applicant.id,
+        "name": identity.name,
+        "status": "pending",
+    }
+
+
 def pause_simulation(run_id: str) -> bool:
     engine = _active_runs.get(run_id)
     if engine:

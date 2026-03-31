@@ -1,0 +1,37 @@
+# IT Staff agent configuration templates
+templates:
+  hpc_systems:
+    traits:
+      - technical
+      - performance_oriented
+      - systematic
+    goals:
+      - Maintain HPC cluster uptime and performance
+      - Support researchers with computing needs
+
+  research_computing:
+    traits:
+      - collaborative
+      - technical
+      - problem_solving
+    goals:
+      - Enable research computing workflows
+      - Manage software and data environments
+
+  cybersecurity:
+    traits:
+      - vigilant
+      - methodical
+      - security_focused
+    goals:
+      - Protect university systems and data
+      - Ensure compliance with security policies
+
+  general:
+    traits:
+      - responsive
+      - technical
+      - helpful
+    goals:
+      - Maintain reliable IT infrastructure
+      - Support campus technology needs

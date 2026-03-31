@@ -12,7 +12,7 @@ import uuid
 import math
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import TYPE_CHECKING, List, Optional
+from typing import TYPE_CHECKING, Dict, List, Optional
 
 if TYPE_CHECKING:
     from src.llm.gateway import LLMGateway
@@ -43,11 +43,15 @@ class MemorySystem:
         self,
         llm_gateway: LLMGateway,
         reflection_threshold: int = 100,
+        embedding_model: str = "text-embedding-3-small",
     ):
         self.stream: List[Memory] = []
         self.llm = llm_gateway
         self.reflection_threshold = reflection_threshold
         self._reflecting = False  # Guard against recursive reflection
+        self._embedding_model = embedding_model
+        self._embedding_cache: Dict[str, List[float]] = {}
+        self._use_real_embeddings: Optional[bool] = None  # Lazy detection
 
     async def add(
         self,
@@ -168,12 +172,37 @@ class MemorySystem:
                 await self.add(line, memory_type="reflection")
 
     async def _embed(self, text: str) -> List[float]:
-        """Generate a simple bag-of-words embedding.
+        """Generate embedding using real model with hash-based fallback.
 
-        For production use, replace with a proper embedding model
-        (e.g., text-embedding-3-small via OpenAI API).
+        Tries litellm.aembedding() first. On failure, falls back to a
+        lightweight hash-based approach for development without API keys.
         """
-        # Lightweight hashing-based embedding for development
+        # Check cache
+        if text in self._embedding_cache:
+            return self._embedding_cache[text]
+
+        # Try real embeddings if not already known to be unavailable
+        if self._use_real_embeddings is not False:
+            try:
+                import litellm
+                response = await litellm.aembedding(
+                    model=self._embedding_model,
+                    input=[text],
+                )
+                embedding = response.data[0]["embedding"]
+                self._use_real_embeddings = True
+                if len(self._embedding_cache) < 1000:
+                    self._embedding_cache[text] = embedding
+                return embedding
+            except Exception:
+                self._use_real_embeddings = False
+
+        # Fallback: hash-based bag-of-words
+        return self._embed_hash(text)
+
+    @staticmethod
+    def _embed_hash(text: str) -> List[float]:
+        """Lightweight hash-based embedding for development."""
         words = text.lower().split()
         dim = 64
         vec = [0.0] * dim
@@ -181,7 +210,6 @@ class MemorySystem:
             h = hash(word)
             for i in range(dim):
                 vec[i] += ((h >> i) & 1) * 2 - 1
-        # Normalize
         magnitude = math.sqrt(sum(x * x for x in vec)) or 1.0
         return [x / magnitude for x in vec]
 

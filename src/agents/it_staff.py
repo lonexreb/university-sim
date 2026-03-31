@@ -102,12 +102,12 @@ class ITStaffAgent(BaseAgent):
 
     async def act(self, plan: List[str], available_actions: List[str]) -> Dict:
         """Execute highest priority IT action."""
-        actions = available_actions or self.AVAILABLE_ACTIONS
+        actions = available_actions or self._get_all_actions()
         context = await self._build_context(
             f"Plan: {plan[0] if plan else 'none'}"
         )
 
-        actions_text = "\n".join(f"- {a}" for a in actions)
+        actions_text = self._format_actions_for_prompt(actions)
         prompt = (
             f"{context}\n\n"
             f"AVAILABLE ACTIONS:\n{actions_text}\n\n"

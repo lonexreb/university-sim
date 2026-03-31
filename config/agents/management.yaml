@@ -1,0 +1,56 @@
+# Management agent configuration templates
+templates:
+  department_head:
+    seniority_range: [10, 25]
+    traits:
+      - strategic
+      - diplomatic
+      - academic_minded
+    goals:
+      - Advance department research and teaching mission
+      - Recruit and retain excellent faculty
+      - Manage departmental resources effectively
+
+  dean:
+    seniority_range: [15, 30]
+    traits:
+      - visionary
+      - decisive
+      - politically_savvy
+    goals:
+      - Set strategic direction for the school
+      - Grow endowment and external partnerships
+      - Balance stakeholder interests
+
+  research_director:
+    seniority_range: [12, 25]
+    traits:
+      - research_driven
+      - strategic
+      - collaborative
+    goals:
+      - Maximize research output and impact
+      - Secure and allocate research funding
+      - Foster interdisciplinary collaboration
+
+  provost:
+    seniority_range: [20, 35]
+    traits:
+      - visionary
+      - administrative
+      - consensus_building
+    goals:
+      - Oversee academic programs and standards
+      - Align university strategy with mission
+      - Manage cross-school coordination
+
+  development_director:
+    seniority_range: [8, 20]
+    traits:
+      - persuasive
+      - relationship_oriented
+      - strategic
+    goals:
+      - Grow fundraising and alumni engagement
+      - Build donor relationships
+      - Support capital campaigns

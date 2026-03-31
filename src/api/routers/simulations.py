@@ -7,6 +7,7 @@ from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException
+from pydantic import BaseModel
 
 from src.api.models.database import get_supabase
 from src.api.models.schemas import (
@@ -110,6 +111,26 @@ async def stop_simulation(run_id: UUID):
     if not ok:
         raise HTTPException(status_code=400, detail="Simulation not running or not found")
     return {"status": "stopping"}
+
+
+class AdmissionRequest(BaseModel):
+    name: str
+    persona: str = ""
+    goals: list[str] = []
+    traits: list[str] = []
+    department: str = "CS"
+    application_type: str = "student"
+
+
+@router.post("/{run_id}/admit")
+async def admit_applicant(run_id: UUID, data: AdmissionRequest):
+    """Submit a new applicant to a running simulation (real-time admission)."""
+    result = await simulation_service.inject_realtime_applicant(
+        str(run_id), data.model_dump()
+    )
+    if not result:
+        raise HTTPException(status_code=400, detail="Simulation not running or not found")
+    return result
 
 
 @router.get("/{run_id}/events", response_model=list[SimulationEventResponse])

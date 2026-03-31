@@ -40,6 +40,36 @@ class BaseAgent(ABC):
     for role-specific behavior.
     """
 
+    COORDINATION_ACTIONS = {
+        "send_message": "Send a direct message to another agent (params: recipient_id, content)",
+        "broadcast": "Broadcast a message to a group (params: content, target_role [optional], target_department [optional])",
+        "post_task": "Post a task to the shared task board (params: title, description, priority [low/medium/high/urgent], required_role [optional], department [optional])",
+        "claim_task": "Claim an open task from the task board (params: task_id)",
+        "complete_task": "Mark a claimed task as complete (params: task_id, result)",
+    }
+
+    def _allowed_coordination_actions(self) -> set:
+        """Return the set of coordination actions this agent type can use.
+
+        Override in subclasses to restrict.
+        """
+        return set(self.COORDINATION_ACTIONS.keys())
+
+    def _get_all_actions(self) -> List[str]:
+        """Return role-specific actions plus applicable coordination actions."""
+        allowed = self._allowed_coordination_actions()
+        return self.AVAILABLE_ACTIONS + [a for a in self.COORDINATION_ACTIONS if a in allowed]
+
+    def _format_actions_for_prompt(self, actions: List[str]) -> str:
+        """Format action list for LLM prompt, adding descriptions for coordination actions."""
+        lines = []
+        for a in actions:
+            if a in self.COORDINATION_ACTIONS:
+                lines.append(f"- {a}: {self.COORDINATION_ACTIONS[a]}")
+            else:
+                lines.append(f"- {a}")
+        return "\n".join(lines)
+
     def __init__(
         self,
         identity: AgentIdentity,
